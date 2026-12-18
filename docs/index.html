@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="api-base" content="">
+<title>Meinhardt Secret Santa</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100svh; padding: 30px 16px; background: #f7f1e6 radial-gradient(#e4d9c6 1px,transparent 1px) 0 0 / 18px 18px; color: #23382f; font: 16px/1.5 system-ui,sans-serif; }
+main { margin: auto; max-width: 560px; background: #fffdf8; border: 1px solid #e3d8c5; border-radius: 22px; box-shadow: 0 18px 50px #453b2420; overflow: hidden; }
+header { text-align: center; background: #193d32; color: #fff8e8; padding: 18px 16px 20px; border-bottom: 4px solid #d9ad62; }
+header p { margin: 6px 0 0; }
+h1 { margin: 0; font: clamp(28px,6vw,39px)/1.1 Georgia,serif; }
+section { padding: 16px 24px; }
+section + section { border-top: 1px solid #e3d8c5; }
+h2 { margin: 0 0 10px; font-size: 21px; }
+p { margin: 0 0 12px; }
+label { display: block; margin: 10px 0 4px; font-weight: 650; }
+input,button { width: 100%; padding: 10px 12px; font: inherit; border: 1px solid #a6afa7; border-radius: 9px; }
+button { margin-top: 14px; background: #922c38; color: white; border: 0; cursor: pointer; font-weight: 700; }
+button:hover { background: #762330; }
+button:disabled { opacity: .65; cursor: wait; }
+:focus-visible { outline: 3px solid #9d671d; outline-offset: 3px; }
+ul { margin: 0; padding-left: 23px; overflow-wrap: anywhere; }
+#feedback { margin: 10px 0 0; }
+
+[hidden], #feedback:empty { display: none; }
+header { background: radial-gradient(ellipse at 50% 0%, #2c5745, #193d32 72%); }
+.festive { display: flex; justify-content: center; align-items: center; gap: 16px; margin-bottom: 7px; color: #e9bf73; }
+.festive span { font-size: 20px; }
+.festive .gift { font-size: 40px; line-height: 1.2; }
+#join, #confirm { margin-top: 0; }
+#register p { margin: 7px 0 0; font-size: 14px; }
+#deadline { color: #465b50; font-size: 14px; margin-bottom: 9px; }
+.fields { display: grid; grid-template-columns: 2fr 3fr; gap: 10px; }
+.fields label { margin-top: 0; font-size: 14px; }
+@media (max-width: 480px) { .fields { grid-template-columns: 1fr; } }
+
+header { position:relative; padding-top:24px; background:radial-gradient(ellipse at top,#286050,#103c34); }
+.festive { height:64px; gap:10px; }
+.festive .gift { font-size:52px; }
+.festive .tree { font-size:34px; }
+.bauble { position:absolute; top:0; width:1px; height:var(--drop); background:#e8c88c; left:var(--x); }
+.bauble::after { content:""; position:absolute; bottom:-19px; left:-10px; width:21px; height:21px; border-radius:50%; background:radial-gradient(circle at 32% 25%,#fff9 2%,transparent 25%),linear-gradient(145deg,var(--paint) 40%,#fff0bc 41% 50%,var(--paint) 51%); box-shadow:0 -7px 0 -5px #deb574; }
+h1 { font-size:clamp(38px,9vw,52px); }
+h1 small { display:block; font:600 12px system-ui; letter-spacing:4px; text-transform:uppercase; color:#f3cc8a; margin:5px 0; }
+header p { font-size:15px; }
+#deadline { text-align:center; margin:0 auto 14px; max-width:415px; font-size:15px; }
+#names { list-style:none; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px; }
+#names li::before { content:"✦"; color:#ad7225; margin-right:9px; }
+@media(max-width:450px){.bauble:nth-child(3n){display:none}.festive .tree{font-size:25px}.festive{gap:4px}}
+</style>
+<main>
+  <header><div class="festive" aria-hidden="true"><i class="bauble" style="--x:6%;--drop:46px;--paint:#d74449"></i><i class="bauble" style="--x:13%;--drop:24px;--paint:#ebb34f"></i><i class="bauble" style="--x:20%;--drop:53px;--paint:#cb3646"></i><i class="bauble" style="--x:94%;--drop:46px;--paint:#d74449"></i><i class="bauble" style="--x:87%;--drop:24px;--paint:#ebb34f"></i><i class="bauble" style="--x:80%;--drop:53px;--paint:#cb3646"></i><span>✦</span><span class="tree">🎄</span><span class="gift">🎅</span><span class="tree">🎁</span><span>✦</span></div><h1><small>Meinhardt</small>Secret Santa</h1><p>23 December · AED 50 minimum</p></header>
+  <section>
+    <p id="deadline">Checking registration…</p>
+    <button id="join" type="button" aria-controls="register" aria-expanded="false" hidden>Register to participate</button>
+    <form id="register" hidden>
+      <div class="fields"><div>
+      <label for="name">Name</label>
+      <input id="name" name="name" required maxlength="100" autocomplete="name">
+      </div><div>
+      <label for="email">Meinhardt work email</label>
+      <input id="email" name="email" type="email" required maxlength="100" autocomplete="email" placeholder="you@meinhardtgroup.com">
+      </div></div>
+      <button>Join Secret Santa</button>
+      <p>Your name appears on the participant list once you verify your email.</p>
+    </form>
+    <button id="confirm" hidden>Confirm registration</button>
+    <p id="feedback" role="status"></p>
+  </section>
+  <section>
+    <h2 id="participants">Participants</h2>
+    <p id="empty" role="status">Loading participants…</p>
+    <ul id="names" aria-labelledby="participants"></ul>
+  </section>
+</main>
+<script type="module" src="./app.js"></script>
+</html>
+
