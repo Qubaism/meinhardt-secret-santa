@@ -18,7 +18,7 @@ async function request(body) {
       if (response.status >= 500) continue;
       const data = await response.json();
       if (!Array.isArray(data.names)) continue;
-      display(data.names);
+      display(data.names, true);
       return data;
     } catch {
       // A rotating address can expire while Pages is rebuilding.
@@ -26,9 +26,12 @@ async function request(body) {
   }
   throw new Error('Registration service unavailable');
 }
-function display(names) {
+function display(names, live = false) {
   if (!Array.isArray(names) || names.length < get("names").childElementCount) return;
-  get('participants').textContent = 'Participants (' + names.length + ')';
+  if (live) lastLiveCount = names.length;
+  const cached = names.length !== lastLiveCount;
+  get('participants').textContent = cached ? 'Participants (updating…)' : 'Participants (' + names.length + ')';
+  get('list-status').textContent = cached ? 'Showing saved names while the live list updates.' : '';
   get('empty').hidden = names.length > 0;
   get('empty').textContent = 'No participants yet.';
   get('names').replaceChildren(...names.map(name => {
@@ -81,6 +84,17 @@ form.onsubmit = async event => {
     button.disabled = false;
   }
 };
+let lastLiveCount = -1;
+async function liveList() {
+  if (document.hidden || closed()) return;
+  try {
+    await request('list');
+  } catch {
+    lastLiveCount = -1;
+    get('participants').textContent = 'Participants (updating…)';
+    get('list-status').textContent = 'Showing saved names while the live list updates.';
+  }
+}
 async function refresh() {
   closed();
   const sources = [
@@ -99,6 +113,8 @@ async function refresh() {
   if (!get('names').childElementCount) get('empty').textContent = 'Updating participant list…';
 }
 void refresh();
-setInterval(refresh, 15000);
+void liveList();
+setInterval(refresh, 30000);
+setInterval(liveList, 180000);
 
 
