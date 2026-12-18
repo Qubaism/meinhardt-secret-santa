@@ -27,6 +27,7 @@ async function request(body) {
   throw new Error('Registration service unavailable');
 }
 function display(names) {
+  if (!Array.isArray(names) || names.length < get("names").childElementCount) return;
   get('participants').textContent = 'Participants (' + names.length + ')';
   get('empty').hidden = names.length > 0;
   get('empty').textContent = 'No participants yet.';
@@ -82,13 +83,21 @@ form.onsubmit = async event => {
 };
 async function refresh() {
   closed();
-  try {
-    const response = await fetch('./names.json?t=' + Date.now(), {cache:'no-store'});
-    const names = await response.json();
-    if (names.length >= get('names').childElementCount) display(names);
-  } catch {
-    if (!get('names').childElementCount) get('empty').textContent = 'Updating participant list…';
+  const sources = [
+    'https://raw.githubusercontent.com/Qubaism/meinhardt-secret-santa/main/docs/names.json',
+    './names.json'
+  ];
+  for (const source of sources) {
+    try {
+      const response = await fetch(source + '?t=' + Date.now(), {cache:'no-store',signal:AbortSignal.timeout(8000)});
+      if (!response.ok) continue;
+      display(await response.json());
+      return;
+    } catch {
+      // Try the Pages snapshot if the repository is unreachable.
+    }
   }
+  if (!get('names').childElementCount) get('empty').textContent = 'Updating participant list…';
 }
 void refresh();
-setInterval(refresh, 30000);
+setInterval(refresh, 15000);
