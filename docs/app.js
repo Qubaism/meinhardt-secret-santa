@@ -41,9 +41,9 @@ function display(names, live = false) {
   }));
 }
 function closed() {
-  const late = Date.now() >= Date.parse('2026-12-18T20:00:00+04:00');
-  get('deadline').textContent = late ? 'Registration closed on 18 December at 8 PM Dubai time.' :
-    'Registration closes and private match emails begin on 18 December at 8:00 PM Dubai time.';
+  const late = Date.now() >= Date.parse('2026-12-18T19:00:00+04:00');
+  get('deadline').textContent = late ? 'Registration closed on 18 December at 7 PM Dubai time.' :
+    'Registration closes and private match emails begin on 18 December at 7:00 PM Dubai time.';
   get('join').hidden = late || !form.hidden;
   if (late) form.hidden = true;
   return late;
