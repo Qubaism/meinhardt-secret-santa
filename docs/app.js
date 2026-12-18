@@ -92,7 +92,6 @@ async function refresh() {
       const response = await fetch(source + '?t=' + Date.now(), {cache:'no-store',signal:AbortSignal.timeout(8000)});
       if (!response.ok) continue;
       display(await response.json());
-      return;
     } catch {
       // Try the Pages snapshot if the repository is unreachable.
     }
@@ -101,4 +100,5 @@ async function refresh() {
 }
 void refresh();
 setInterval(refresh, 15000);
+
 
