@@ -1,94 +1,57 @@
 const get = id => document.getElementById(id);
-const api = document.querySelector('meta[name="api-base"]').content.replace(/\/$/, '');
 const form = get('register');
-const join = get('join');
-let expanded = false;
-const confirm = get('confirm');
 const feedback = get('feedback');
-let token = new URLSearchParams(location.hash.slice(1)).get('verify');
-
-async function refresh() {
-  if (!api && location.hostname.endsWith('.github.io')) {
-    get('deadline').textContent = 'Registration opens soon. Match emails are planned for 22 December at 6:30 PM Dubai time.';
-    get('empty').textContent = 'The participant list will appear when registration opens.';
+const subject = 'Meinhardt Secret Santa 2026 Registration';
+const organizer = 'ismail.qubais@meinhardtgroup.com';
+function closed() {
+  const late = Date.now() >= Date.parse('2026-12-18T19:00:00+04:00');
+  get('deadline').textContent = late ? 'Registration closed on 18 December at 7 PM Dubai time.' :
+    'Registration closes and private match emails begin on 18 December at 7:00 PM Dubai time.';
+  get('join').hidden = late || !form.hidden;
+  if (late) form.hidden = true;
+  return late;
+}
+get('join').onclick = () => {
+  if (closed()) return;
+  form.hidden = false;
+  get('join').hidden = true;
+  get('name').focus();
+};
+form.onsubmit = event => {
+  event.preventDefault();
+  if (closed()) return;
+  const email = get('email').value.trim().toLowerCase();
+  const name = get('name').value.trim().replace(/\s+/g, ' ');
+  if (!/^[a-z0-9_-]+(?:\.[a-z0-9_-]+)*@meinhardtgroup\.com$/.test(email)) {
+    feedback.textContent = 'Use your @meinhardtgroup.com email.';
     return;
   }
+  if (!/^[\p{L}\p{M} .’'-]+$/u.test(name) || !/\p{L}/u.test(name)) {
+    feedback.textContent = 'Enter your full name using letters, spaces, periods, apostrophes or hyphens.';
+    return;
+  }
+  const body = 'Name: ' + name + '\r\nEmail: ' + email;
+  feedback.style.whiteSpace = 'pre-line';
+  feedback.style.overflowWrap = 'anywhere';
+  feedback.textContent = 'Send the draft to finish. If it did not open, email ' + organizer + ' with subject “' + subject + '” and these two lines:\n' + body;
+  location.href = 'mailto:' + organizer + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+};
+async function refresh() {
+  closed();
   try {
-    const response = await fetch(api + '/api/participants');
-    if (!response.ok) throw new Error();
-    const data = await response.json();
-    let deadlineText = 'Registration will open once the draw is scheduled.';
-    if (data.deadline) {
-      const formatted = new Intl.DateTimeFormat('en-GB', {
-        day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit',
-        hour12: true, timeZone: 'Asia/Dubai',
-      }).format(new Date(data.deadline)).replace(/\b(?:am|pm)\b/g, period => period.toUpperCase());
-      deadlineText = data.open ? 'Registration closes on ' + formatted + ' (Dubai time). We’ll email each participant their Secret Santa match at that time.' : 'Registration is closed.';
-    }
-    get('deadline').textContent = deadlineText;
-    const canJoin = data.open && !token;
-    form.hidden = !canJoin || !expanded;
-    join.hidden = !canJoin || expanded;
-    join.setAttribute('aria-expanded', String(canJoin && expanded));
-    confirm.hidden = !data.open || !token;
-    get('participants').textContent = 'Participants (' + data.participants.length + ')';
-    get('empty').hidden = data.participants.length > 0;
-    get('empty').textContent = 'No verified participants yet.';
-    get('names').replaceChildren(...data.participants.map(name => {
+    const response = await fetch('./names.json', {cache:'no-store'});
+    const names = await response.json();
+    get('participants').textContent = 'Participants (' + names.length + ')';
+    get('empty').hidden = names.length > 0;
+    get('empty').textContent = 'No confirmed participants yet.';
+    get('names').replaceChildren(...names.map(name => {
       const item = document.createElement('li');
       item.textContent = name;
       return item;
     }));
   } catch {
-    get('deadline').textContent = 'Registration details are unavailable.';
-    get('empty').hidden = false;
-    get('empty').textContent = 'Could not load the participant list.';
+    get('empty').textContent = 'Participant list temporarily unavailable.';
   }
 }
-
-async function post(path, payload, button) {
-  button.disabled = true;
-  feedback.textContent = 'Please wait…';
-  try {
-    const response = await fetch(api + path, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    const data = await response.json();
-    feedback.textContent = data.message;
-    return response.ok;
-  } catch {
-    feedback.textContent = 'Could not complete the request. Please try again.';
-    return false;
-  } finally {
-    button.disabled = false;
-  }
-}
-
-join.addEventListener('click', () => {
-  expanded = true;
-  join.setAttribute('aria-expanded', 'true');
-  join.hidden = true;
-  form.hidden = false;
-  get('name').focus();
-});
-
-form.addEventListener('submit', async event => {
-  event.preventDefault();
-  if (await post('/api/register', Object.fromEntries(new FormData(form)), form.querySelector('button'))) {
-    form.reset();
-  }
-});
-
-confirm.addEventListener('click', async () => {
-  if (await post('/api/verify', { token }, confirm)) {
-    token = null;
-    history.replaceState(null, '', location.pathname + location.search);
-    await refresh();
-  }
-});
-
 void refresh();
 setInterval(refresh, 30000);
-
