@@ -13,7 +13,7 @@ async function request(body) {
       const url = await config.json();
       if (!/^https:\/\/[a-z0-9.]+\.lhr\.life$/.test(url)) continue;
       const response = await fetch(url + '/register', {
-        method:'POST', body, signal:AbortSignal.timeout(75000), referrerPolicy:'no-referrer'
+        method:'POST', body, signal:AbortSignal.timeout(body === 'list' ? 12000 : 75000), referrerPolicy:'no-referrer'
       });
       if (response.status >= 500) continue;
       const data = await response.json();
@@ -29,9 +29,9 @@ async function request(body) {
 function display(names, live = false) {
   if (!Array.isArray(names) || (!live && lastLiveCount >= 0)) return;
   if (live) lastLiveCount = names.length;
-  const cached = names.length !== lastLiveCount;
-  get('participants').textContent = cached ? 'Participants (updating…)' : 'Participants (' + names.length + ')';
-  get('list-status').textContent = cached ? 'Showing saved names while the live list updates.' : '';
+  get('participants').textContent = 'Participants (' + names.length + ')';
+  if (live) unavailable = false;
+  showStatus();
   get('empty').hidden = names.length > 0;
   get('empty').textContent = 'No participants yet.';
   get('names').replaceChildren(...names.map(name => {
@@ -85,18 +85,26 @@ form.onsubmit = async event => {
   }
 };
 let lastLiveCount = -1;
+let unavailable = false;
+function showStatus() {
+  const offline = unavailable && !closed();
+  get('join').disabled = offline;
+  get('list-status').textContent = offline
+    ? 'Registration is temporarily offline. Showing the last saved list. Please contact the organizer to join.'
+    : lastLiveCount < 0 ? 'Last saved list' : '';
+}
 async function liveList() {
   if (document.hidden || closed()) return;
   try {
     await request('list');
   } catch {
     lastLiveCount = -1;
-    get('participants').textContent = 'Participants (updating…)';
-    get('list-status').textContent = 'Showing saved names while the live list updates.';
+    unavailable = true;
+    showStatus();
   }
 }
 async function refresh() {
-  closed();
+  showStatus();
   const sources = [
     'https://raw.githubusercontent.com/Qubaism/meinhardt-secret-santa/main/docs/names.json',
     './names.json'
@@ -106,6 +114,7 @@ async function refresh() {
       const response = await fetch(source + '?t=' + Date.now(), {cache:'no-store',signal:AbortSignal.timeout(8000)});
       if (!response.ok) continue;
       display(await response.json());
+      return;
     } catch {
       // Try the Pages snapshot if the repository is unreachable.
     }
