@@ -27,7 +27,7 @@ async function request(body) {
   throw new Error('Registration service unavailable');
 }
 function display(names, live = false) {
-  if (!Array.isArray(names) || names.length < get("names").childElementCount) return;
+  if (!Array.isArray(names) || (!live && lastLiveCount >= 0)) return;
   if (live) lastLiveCount = names.length;
   const cached = names.length !== lastLiveCount;
   get('participants').textContent = cached ? 'Participants (updating…)' : 'Participants (' + names.length + ')';
