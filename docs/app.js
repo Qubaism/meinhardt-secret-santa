@@ -3,14 +3,28 @@ const form = get('register');
 const feedback = get('feedback');
 const publicKey = 'MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEA56L28EVMX7SlIgANG8JHdr593Ggy+haCnn4Y5U+onWaPd/oDPBUR/WGGJl+6bo4j/aXGC5i11whU5efg+9OT/2SLMwotwfxrnnb+XBxA/U2SWQaOq0XXlxCsP2vXTuUf765zcyA6THGVdJtx/O7ilqINmbUsSkacY5tJJgdukSl5SwfqOoKm5SVCQdZEtzrOgJM9U4dC6R6aSgmUnAUr2kjGgK/N4TPpvggASCfcJLtycHLaKck03AXQySCOt1cPiwmA2FTNJNiNJItrZkzjFhKMxYoqOWLhXhgkoJtECj/LyVDw0fYTwsSmMtucPrJylLuDchp5hlZtr8gFuhvI8e+JMQIv9E5cImZltXXv8x6Z36eHRRBdwCD9cra52C2x/xCRo9lRN7Ls9gZGnC4eRWtSxU3h0mueGGkqRZ410B72UWwny61QVNlwn/UZKLyEX/2QvtrrURKYd9f9DT9YX5dJhUfLxdE5DwSvAEcH1MqyviUxT4YEWnHN2sAaA9FXV9HMrBzSXR36TE6Yb5/Boi8ObKwNm1Qm1yTcI2kXEg1QiBRK/Qb/AZ+C6chrF8QWiUvLSv9P8IDWKXUuBWAVSnllzOgO106k/VI9FC4Y47mQiTz77ceqWIw6V1EQ0FjLd7F2k1yxoDS44WeqRpimJ2lm9szd2KA25g1LObCyCcUCAwEAAQ==';
 async function request(body) {
-  const config = await fetch('./endpoint.json?t=' + Date.now(), {cache:'no-store'});
-  const url = await config.json();
-  const response = await fetch(url + '/register', {
-    method: 'POST', body, signal: AbortSignal.timeout(15000), referrerPolicy: 'no-referrer'
-  });
-  const data = await response.json();
-  display(data.names);
-  return data;
+  const sources = [
+    './endpoint.json',
+    'https://raw.githubusercontent.com/Qubaism/meinhardt-secret-santa/main/docs/endpoint.json'
+  ];
+  for (const source of sources) {
+    try {
+      const config = await fetch(source + '?t=' + Date.now(), {cache:'no-store', signal:AbortSignal.timeout(8000)});
+      const url = await config.json();
+      if (!/^https:\/\/[a-z0-9.]+\.lhr\.life$/.test(url)) continue;
+      const response = await fetch(url + '/register', {
+        method:'POST', body, signal:AbortSignal.timeout(75000), referrerPolicy:'no-referrer'
+      });
+      if (response.status >= 500) continue;
+      const data = await response.json();
+      if (!Array.isArray(data.names)) continue;
+      display(data.names);
+      return data;
+    } catch {
+      // A rotating address can expire while Pages is rebuilding.
+    }
+  }
+  throw new Error('Registration service unavailable');
 }
 function display(names) {
   get('participants').textContent = 'Participants (' + names.length + ')';
@@ -67,13 +81,14 @@ form.onsubmit = async event => {
   }
 };
 async function refresh() {
+  closed();
   try {
-    if (!closed()) return await request('list');
+    const response = await fetch('./names.json?t=' + Date.now(), {cache:'no-store'});
+    const names = await response.json();
+    if (names.length >= get('names').childElementCount) display(names);
   } catch {
-    // Show the last published names if the organizer is temporarily offline.
+    if (!get('names').childElementCount) get('empty').textContent = 'Updating participant list…';
   }
-  const response = await fetch('./names.json', {cache:'no-store'});
-  if (response.ok) display(await response.json());
 }
 void refresh();
 setInterval(refresh, 30000);
