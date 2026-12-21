@@ -30,7 +30,7 @@ async function request(body) {
   }
   throw new Error('Registration service unavailable');
 }
-const end=Date.parse('2026-12-21T19:00:00+04:00');
+const end=Date.parse('2026-12-21T18:30:00+04:00');
 let action,busy=false,version=0;
 function display(d){
  for(const [id,count] of [['fresh','count'],['names','total']]){
@@ -79,7 +79,7 @@ async function refresh(){
  }catch{
  if(v!==version)return;
  if(Date.now()>=end){get('actions').hidden=true;get('deadline').textContent='Registration and withdrawals are closed.'}
- get('health').textContent='Live list unavailable. Retrying shortly…';
+ get('health').textContent=Date.now()>=end?'Final list pending.':'Live list unavailable. Retrying shortly…';
  }
 }
 refresh();setInterval(refresh,30000);
