@@ -47,38 +47,29 @@ h1 { font-size:clamp(38px,9vw,52px); }
 h1 small { display:block; font:600 12px system-ui; letter-spacing:4px; text-transform:uppercase; color:#f3cc8a; margin:5px 0; }
 header p { font-size:15px; }
 #deadline { text-align:center; margin:0 auto 14px; max-width:415px; font-size:15px; }
-#names { list-style:none; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px; }
-#names li::before { content:"✦"; color:#ad7225; margin-right:9px; }
+ul { list-style:none; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:8px; }
+ul li::before { content:"✦"; color:#ad7225; margin-right:9px; }
 @media(max-width:450px){.bauble:nth-child(3n){display:none}.festive .tree{font-size:25px}.festive{gap:4px}}
 </style>
 <main>
   <header><div class="festive" aria-hidden="true"><i class="bauble" style="--x:6%;--drop:46px;--paint:#d74449"></i><i class="bauble" style="--x:13%;--drop:24px;--paint:#ebb34f"></i><i class="bauble" style="--x:20%;--drop:53px;--paint:#cb3646"></i><i class="bauble" style="--x:94%;--drop:46px;--paint:#d74449"></i><i class="bauble" style="--x:87%;--drop:24px;--paint:#ebb34f"></i><i class="bauble" style="--x:80%;--drop:53px;--paint:#cb3646"></i><span>✦</span><span class="tree">🎄</span><span class="gift">🎅</span><span class="tree">🎁</span><span>✦</span></div><h1><small>Meinhardt</small>Secret Santa</h1><p>23 December · AED 50 minimum</p></header>
   <section>
-    <p id="deadline">Checking registration…</p>
-    <button id="join" type="button" aria-controls="register" aria-expanded="false" hidden>Register to participate</button>
-    <form id="register" hidden>
-      <div class="fields"><div>
-      <label for="name">Name</label>
-      <input id="name" name="name" required maxlength="100" autocomplete="name">
-      </div><div>
-      <label for="email">Meinhardt work email</label>
-      <input id="email" name="email" type="email" required maxlength="100" autocomplete="email" placeholder="you@meinhardtgroup.com">
-      </div></div>
-      <button>Register</button>
-      <p>One entry per work email. Only your name appears on the public list.</p>
-    </form>
-    <button id="confirm" hidden>Confirm registration</button>
-    <p id="feedback" role="status"></p>
+    <p id="deadline"><b>Registration reopened until 7 PM Dubai time, 21 December.</b><br>Already participating? No action needed. Please wait for final confirmation before buying a gift.</p>
+    <div id="actions" hidden>
+    <button id="join">Register to participate</button>
+    <button id="leave" style="background:#fffdf8;color:#922c38;border:1px solid">Withdraw my participation</button>
+    <form id="register" hidden method="post">
+      <div id="who"><label for="name">Full name</label><input id="name" maxlength="100" autocomplete="name"></div>
+      <label for="email">Meinhardt work email</label><input id="email" type="email" required autocomplete="email" placeholder="you@meinhardtgroup.com">
+      <div id="otp" hidden><label for="code">Withdrawal code</label><input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}"></div>
+      <button id="submit">Register</button>
+    </form></div>
+    <p id="feedback" role="status"></p><small id="health">Connecting…</small>
   </section>
-  <section>
-    <h2 id="participants">Participants</h2>
-    <div id="list-status" role="status"></div>
-    <p id="empty" role="status">Loading participants…</p>
-    <ul id="names" aria-labelledby="participants"></ul>
+  <section style="background:#edf5ef;margin:0 16px 16px;border:1px solid #cadfd1;border-radius:14px">
+    <h2>New registrations <span id="count"></span></h2><ul id="fresh"></ul><div id="empty" hidden>No new registrations yet.</div>
   </section>
+  <section><h2>Existing participants <span id="total"></span></h2><ul id="names"></ul></section>
 </main>
-<script type="module" src="./app.js?v=final19"></script>
+<script type="module" src="./app.js?v=revision21"></script>
 </html>
-
-
-

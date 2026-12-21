@@ -18,7 +18,7 @@ async function request(body) {
       if (response.status >= 500) continue;
       const data = await response.json();
       if (!Array.isArray(data.names)) continue;
-      display(data.names, true);
+      if (!Array.isArray(data.fresh)) continue;
       return data;
     } catch {
       // A rotating address can expire while Pages is rebuilding.
@@ -26,104 +26,56 @@ async function request(body) {
   }
   throw new Error('Registration service unavailable');
 }
-function display(names, live = false) {
-  if (!Array.isArray(names) || (!live && lastLiveCount >= 0)) return;
-  if (live) lastLiveCount = names.length;
-  get('participants').textContent = 'Participants (' + names.length + ')';
-  if (live) unavailable = false;
-  showStatus();
-  get('empty').hidden = names.length > 0;
-  get('empty').textContent = 'No participants yet.';
-  get('names').replaceChildren(...names.map(name => {
-    const item = document.createElement('li');
-    item.textContent = name;
-    return item;
-  }));
+const end=Date.parse('2026-12-21T19:00:00+04:00');
+let action,busy=false,version=0;
+function display(d){
+ for(const [id,count] of [['fresh','count'],['names','total']]){
+ get(count).textContent='('+d[id].length+')';
+ get(id).replaceChildren(...d[id].map(name=>{const li=document.createElement('li');li.textContent=name;return li}));
+ }
+ get('empty').hidden=!!d.fresh.length;
+ get('health').textContent='';
+ get('actions').hidden=d.closed;
+ if(d.closed)get('deadline').textContent='Registration and withdrawals are closed.';
 }
-function closed() {
-  const late = Date.now() >= Date.parse('2026-12-18T19:00:00+04:00');
-  get('deadline').textContent = late ? 'Registration closed on 18 December at 7 PM Dubai time.' :
-    'Registration closes and private match emails begin on 18 December at 7:00 PM Dubai time.';
-  get('join').hidden = late || !form.hidden;
-  if (late) form.hidden = true;
-  return late;
+function mode(a){
+ if(busy)return;
+ action=a;form.hidden=false;feedback.textContent='';
+ get('who').hidden=a!=='join';get('name').required=a==='join';
+ get('otp').hidden=a!=='confirm';get('code').required=a==='confirm';get('code').value='';
+ get('email').readOnly=a==='confirm';
+ get('submit').textContent={join:'Register',withdraw:'Email me a withdrawal code',confirm:'Confirm withdrawal'}[a];
 }
-get('join').onclick = () => {
-  if (closed()) return;
-  form.hidden = false;
-  get('join').hidden = true;
-  get('name').focus();
-};
-form.onsubmit = async event => {
-  event.preventDefault();
-  if (closed()) return;
-  const email = get('email').value.trim().toLowerCase();
-  const name = get('name').value.trim().replace(/\s+/g, ' ');
-  if (!/^[a-z0-9_-]+(?:\.[a-z0-9_-]+)*@meinhardtgroup\.com$/.test(email)) {
-    feedback.textContent = 'Use your @meinhardtgroup.com email.';
-    return;
-  }
-  if (!/^[\p{L}\p{M} .’'-]+$/u.test(name) || !/\p{L}/u.test(name)) {
-    feedback.textContent = 'Enter your full name using letters, spaces, periods, apostrophes or hyphens.';
-    return;
-  }
-  const button = form.querySelector('button');
-  button.disabled = true;
-  feedback.textContent = 'Registering…';
-  try {
+get('join').onclick=()=>mode('join');
+get('leave').onclick=()=>mode('withdraw');
+form.onsubmit=async e=>{
+ e.preventDefault();if(busy)return;
+ busy=true;version++;get('submit').disabled=true;feedback.textContent='Please wait…';
+ try{
+ const email=get('email').value.trim(),name=get('name').value.trim();
     const key = await crypto.subtle.importKey('spki', Uint8Array.from(atob(publicKey), c => c.charCodeAt(0)),
       {name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
-    const bytes = new TextEncoder().encode(JSON.stringify({email,name}));
+    const bytes = new TextEncoder().encode(JSON.stringify({email,name,action,code:get("code").value}));
     const encrypted = await crypto.subtle.encrypt({name:'RSA-OAEP'},key,bytes);
     const data = await request(btoa(String.fromCharCode(...new Uint8Array(encrypted))));
-    feedback.textContent = data.message;
-    if (data.message.startsWith('You’re')) form.reset();
-  } catch {
-    feedback.textContent = 'Could not confirm registration. Please retry with the same email.';
-  } finally {
-    button.disabled = false;
-  }
+ display(data);busy=false;
+ if(data.step==='done'){form.reset();form.hidden=true}
+ if(data.step==='code')mode('confirm');
+ if(data.step==='reset')mode('withdraw');
+ feedback.textContent=data.message;
+ }catch{feedback.textContent='Could not confirm your request. Please check the list and retry.'}
+ finally{busy=false;get('submit').disabled=false}
 };
-let lastLiveCount = -1;
-let unavailable = false;
-function showStatus() {
-  const offline = unavailable && !closed();
-  get('join').disabled = offline;
-  get('list-status').textContent = offline
-    ? 'Registration is temporarily offline. Showing the last saved list. Please contact the organizer to join.'
-    : lastLiveCount < 0 ? 'Last saved list' : '';
+async function refresh(){
+ if(busy)return;
+ const v=++version;
+ try{
+ const d=Date.now()>=end?await (await fetch('./final21.json',{cache:'no-store'})).json():await request('list');
+ if(v===version)display(d);
+ }catch{
+ if(v!==version)return;
+ if(Date.now()>=end){get('actions').hidden=true;get('deadline').textContent='Registration and withdrawals are closed.'}
+ get('health').textContent='Live list unavailable. Retrying shortly…';
+ }
 }
-async function liveList() {
-  if (document.hidden || closed()) return;
-  try {
-    await request('list');
-  } catch {
-    lastLiveCount = -1;
-    unavailable = true;
-    showStatus();
-  }
-}
-async function refresh() {
-  showStatus();
-  const sources = [
-    'https://raw.githubusercontent.com/Qubaism/meinhardt-secret-santa/main/docs/names.json',
-    './names.json'
-  ];
-  for (const source of sources) {
-    try {
-      const response = await fetch(source + '?t=' + Date.now(), {cache:'no-store',signal:AbortSignal.timeout(8000)});
-      if (!response.ok) continue;
-      display(await response.json());
-      return;
-    } catch {
-      // Try the Pages snapshot if the repository is unreachable.
-    }
-  }
-  if (!get('names').childElementCount) get('empty').textContent = 'Updating participant list…';
-}
-void refresh();
-void liveList();
-setInterval(refresh, 30000);
-setInterval(liveList, 180000);
-
-
+refresh();setInterval(refresh,30000);
