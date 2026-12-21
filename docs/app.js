@@ -5,13 +5,17 @@ const publicKey = 'MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEA56L28EVMX7SlIgANG
 async function request(body) {
   const sources = [
     './endpoint.json',
+    'https://api.github.com/repos/qubaism/meinhardt-secret-santa/contents/docs/endpoint.json',
     'https://raw.githubusercontent.com/Qubaism/meinhardt-secret-santa/main/docs/endpoint.json'
   ];
+  const tried = new Set();
   for (const source of sources) {
     try {
-      const config = await fetch(source + '?t=' + Date.now(), {cache:'no-store', signal:AbortSignal.timeout(8000)});
+      const config = await fetch(source + '?t=' + Date.now(), {headers:{Accept:'application/vnd.github.raw+json'}, cache:'no-store', signal:AbortSignal.timeout(8000)});
       const url = await config.json();
       if (!/^https:\/\/[a-z0-9.]+\.lhr\.life$/.test(url)) continue;
+      if (tried.has(url)) continue;
+      tried.add(url);
       const response = await fetch(url + '/register', {
         method:'POST', body, signal:AbortSignal.timeout(body === 'list' ? 12000 : 75000), referrerPolicy:'no-referrer'
       });
