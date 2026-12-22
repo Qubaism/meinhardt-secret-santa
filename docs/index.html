@@ -53,23 +53,69 @@ ul li::before { content:"✦"; color:#ad7225; margin-right:9px; }
 </style>
 <main>
   <header><div class="festive" aria-hidden="true"><i class="bauble" style="--x:6%;--drop:46px;--paint:#d74449"></i><i class="bauble" style="--x:13%;--drop:24px;--paint:#ebb34f"></i><i class="bauble" style="--x:20%;--drop:53px;--paint:#cb3646"></i><i class="bauble" style="--x:94%;--drop:46px;--paint:#d74449"></i><i class="bauble" style="--x:87%;--drop:24px;--paint:#ebb34f"></i><i class="bauble" style="--x:80%;--drop:53px;--paint:#cb3646"></i><span>✦</span><span class="tree">🎄</span><span class="gift">🎅</span><span class="tree">🎁</span><span>✦</span></div><h1><small>Meinhardt</small>Secret Santa</h1><p>23 December · AED 50 minimum</p></header>
-  <section>
-    <p id="deadline"><b>Registration reopened until 6:30 PM Dubai time, 21 December.</b><br>Already participating? No action needed. If your recipient withdraws, we will try to find another recipient of the same gender.</p>
-    <div id="actions" hidden>
-    <button id="join">Register to participate</button>
-    <button id="leave" style="background:#fffdf8;color:#922c38;border:1px solid">Withdraw my participation</button>
-    <form id="register" hidden method="post">
-      <div id="who"><label for="name">Full name</label><input id="name" maxlength="100" autocomplete="name"></div>
-      <label for="email">Meinhardt work email</label><input id="email" type="email" required autocomplete="email" placeholder="you@meinhardtgroup.com">
-      <div id="otp" hidden><label for="code">Withdrawal code</label><input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}"></div>
-      <button id="submit">Register</button>
-    </form></div>
-    <p id="feedback" role="status"></p><small id="health">Connecting…</small>
+  <section><p id="deadline" style="margin-bottom:0">Registration and withdrawals are closed.</p></section>
+  <section><h2>Participants (59)</h2>
+    <ul id="names">
+      <li>Abdulrahman Hussein</li>
+      <li>Abilash Bondla</li>
+      <li>Ahmed Bushnaq</li>
+      <li>Ahmed Eldeep</li>
+      <li>Aishwarya George</li>
+      <li>Akhilesh Yadav</li>
+      <li>Amir Baig</li>
+      <li>Amr Shahin</li>
+      <li>Angela Abelgas</li>
+      <li>Angelica Brillo</li>
+      <li>Aristotle Mamangun</li>
+      <li>Arnel Mercado</li>
+      <li>Balaji Bysani</li>
+      <li>Basil</li>
+      <li>Chrizel Alarca Amigable</li>
+      <li>Daisy Batch</li>
+      <li>Eissa Adam</li>
+      <li>Esraa</li>
+      <li>Hamida</li>
+      <li>Ismail Qubais</li>
+      <li>Jack</li>
+      <li>Jackson Jose</li>
+      <li>Jenerie Dela Cruz</li>
+      <li>Jhoana Santos</li>
+      <li>Kalaiarasan Chandrasekaran</li>
+      <li>Leo</li>
+      <li>Lokesh Pawar</li>
+      <li>Maged Elkhodary</li>
+      <li>Mahmoud Hamouda</li>
+      <li>Mai Fakhira</li>
+      <li>Mariam Mohab</li>
+      <li>Menna Anwar</li>
+      <li>Mera Rosales</li>
+      <li>Minaam Khan</li>
+      <li>Mohamed Arfin</li>
+      <li>Mohamed Asiek</li>
+      <li>Mohammed Shareef</li>
+      <li>Mohammed Tabrez Shaik</li>
+      <li>Monica Manlises</li>
+      <li>Muniyappa chandra</li>
+      <li>Nada Mohammad</li>
+      <li>Nour Elsayed</li>
+      <li>Palig Garboushian</li>
+      <li>Pratik Parab</li>
+      <li>Raghda Abozaid</li>
+      <li>Rajeev Ravindran</li>
+      <li>Ravelth Castro Belicena Castro Belicena</li>
+      <li>Saba Taha</li>
+      <li>Salman Sabir</li>
+      <li>Sayan Bal</li>
+      <li>Selvakumar Ayyathurai</li>
+      <li>Shady Nabhan</li>
+      <li>Shelna Shareef</li>
+      <li>Sherif Eletr</li>
+      <li>Sheryl Bernaldez</li>
+      <li>Sudammi</li>
+      <li>Uday Dokala</li>
+      <li>Uzma</li>
+      <li>YASMIN HOSSAM</li>
+    </ul>
   </section>
-  <section style="background:#edf5ef;margin:0 16px 16px;border:1px solid #cadfd1;border-radius:14px">
-    <h2>New registrations <span id="count"></span></h2><ul id="fresh"></ul><div id="empty" hidden>No new registrations yet.</div>
-  </section>
-  <section><h2>Existing participants <span id="total"></span></h2><ul id="names"></ul></section>
 </main>
-<script type="module" src="./app.js?v=revision21c"></script>
 </html>
