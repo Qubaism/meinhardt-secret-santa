@@ -1,0 +1,46 @@
+name: Secret Santa Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '0,17,37 20-23 24 12 *'
+    - cron: '13 0,3,6 25 12 *'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test deadline and prepare public files
+        run: |
+          set -eu
+          cutoff=$(date -d '2026-12-25T00:00:00+04:00' +%s)
+          prepare() {
+            mkdir "$2"
+            if [ "$1" -ge "$cutoff" ]; then
+              echo '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Secret Santa closed</title><body style="background:#faf5eb;color:#193d32;text-align:center;padding:12vh 1rem;font:18px system-ui"><h1>🎄 Secret Santa</h1><p>This event has closed. Thank you for joining us!</p></body></html>' > "$2/index.html"
+            else
+              cp docs/index.html "$2/index.html"
+            fi
+          }
+          prepare "$((cutoff-1))" before
+          prepare "$cutoff" after
+          grep -q 'Participants (59)' before/index.html
+          grep -q 'This event has closed' after/index.html
+          ! grep -q 'participants' after/index.html || exit 1
+          prepare "$(date +%s)" public
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
