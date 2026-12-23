@@ -139,4 +139,14 @@ ul li::before { content:"✦"; color:#ad7225; margin-right:9px; }
     </ul></details>
   </section>
 </main>
+<script>
+const cutoff = Date.parse("2026-12-25T00:00:00+04:00");
+function checkClosure() {
+  const remaining = cutoff - Date.now();
+  if (remaining > 0) return setTimeout(checkClosure, Math.min(remaining, 2147483647));
+  document.querySelector("main").innerHTML = '<header><h1>Secret Santa</h1></header><section class="thanks">This event has closed. Thank you for joining us!</section>';
+}
+checkClosure();
+window.addEventListener("pageshow", () => { if (Date.now() >= cutoff) checkClosure(); });
+</script>
 </html>
